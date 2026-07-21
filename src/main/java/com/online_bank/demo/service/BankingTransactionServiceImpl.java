@@ -69,7 +69,7 @@ public class BankingTransactionServiceImpl implements BankingTransactionService{
 
     @Override
     @Transactional
-    public Transaction processTransfer(TransferRequest request) {
+    public TransferResponse processTransfer(TransferRequest request) {
         User sender = getUserById(userRepository, request.getSenderUserId());
         ExternalUserResponse friendsList = ExternalUserResponse.builder().externalUserList(getExternalUsers()).build();
 
@@ -110,7 +110,7 @@ public class BankingTransactionServiceImpl implements BankingTransactionService{
                 .status(TransactionStatus.SUCCESS)
                 .build();
 
-        return transactionRepository.save(transaction);
+        return transactionMapper.toTransferResponse(transactionRepository.save(transaction));
     }
 
     @Override

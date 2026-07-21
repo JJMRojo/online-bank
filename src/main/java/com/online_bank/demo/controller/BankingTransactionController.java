@@ -1,9 +1,6 @@
 package com.online_bank.demo.controller;
 
-import com.online_bank.demo.dto.ExternalUserResponse;
-import com.online_bank.demo.dto.TransactionHistory;
-import com.online_bank.demo.dto.TransferRequest;
-import com.online_bank.demo.dto.WalletBalanceResponse;
+import com.online_bank.demo.dto.*;
 import com.online_bank.demo.entity.Transaction;
 import com.online_bank.demo.service.BankingTransactionServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -41,11 +38,11 @@ public class BankingTransactionController {
     }
 
     @PostMapping("/wallet/transfer")
-    public ResponseEntity<Transaction> processTransfer(@RequestHeader("X-User-Id") Long externalUserId, @RequestBody TransferRequest request) {
+    public ResponseEntity<TransferResponse> processTransfer(@RequestHeader("X-User-Id") Long externalUserId, @RequestBody TransferRequest request) {
         request.setSenderUserId(externalUserId);
-        Transaction transaction = bankingTransactionService.processTransfer(request);
+        TransferResponse response = bankingTransactionService.processTransfer(request);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(transaction);
+                .body(response);
     }
 }

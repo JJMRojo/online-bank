@@ -395,9 +395,12 @@ POST /transfer
 
 ```json
 {
-    "referenceNumber": "TXN-202607200001",
-    "status": "SUCCESS",
-    "message": "Transfer completed successfully."
+    "recipientUserId": "2",
+    "recipientName": "Ervin Howell",
+    "referenceNumber": "TXN-B70835DF",
+    "amount": 550,
+    "remarks": "Dinner split",
+    "status": "SUCCESS"
 }
 ```
 
