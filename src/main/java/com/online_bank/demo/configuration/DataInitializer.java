@@ -18,7 +18,6 @@ public class DataInitializer {
             if (userRepository.count() == 0) {
 
                 User user = User.builder()
-                        .externalUserId("USER001")
                         .firstName("JJ")
                         .lastName("Rojo")
                         .email("jj.rojo@email.com")

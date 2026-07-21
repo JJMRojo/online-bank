@@ -1,16 +1,15 @@
 package com.online_bank.demo.service;
 
-import com.online_bank.demo.dto.ExternalUser;
-import com.online_bank.demo.dto.ExternalUserResponse;
-import com.online_bank.demo.dto.TransferRequest;
-import com.online_bank.demo.dto.WalletBalanceResponse;
+import com.online_bank.demo.dto.*;
 import com.online_bank.demo.entity.Transaction;
 import com.online_bank.demo.entity.TransactionStatus;
 import com.online_bank.demo.entity.User;
 import com.online_bank.demo.exceptions.DailyLimitExceededException;
 import com.online_bank.demo.exceptions.FriendNotFoundException;
+import com.online_bank.demo.exceptions.TransactionNotFoundException;
 import com.online_bank.demo.repository.TransactionRepository;
 import com.online_bank.demo.repository.UserRepository;
+import com.online_bank.demo.utils.TransactionMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +24,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-import static com.online_bank.demo.utils.EntityUtils.getUserByExternalId;
+import static com.online_bank.demo.utils.EntityUtils.getUserById;
 
 @Service
 @RequiredArgsConstructor
@@ -38,19 +37,21 @@ public class BankingTransactionServiceImpl implements BankingTransactionService{
 
     private final TransactionRepository transactionRepository;
 
+    private final TransactionMapper transactionMapper;
+
     @Value("${bank.transaction.daily-limit:5000.00}")
     private BigDecimal dailyTransferLimit;
     @Override
-    public WalletBalanceResponse getWalletBalance(String externalUserId) {
-        User user = getUserByExternalId(userRepository,externalUserId);
+    public WalletBalanceResponse getWalletBalance(Long externalUserId) {
+        User user = getUserById(userRepository,externalUserId);
 
         return WalletBalanceResponse.builder().userFullName(user.getFullName())
                 .balance(user.getBalance()).build();
     }
 
     @Override
-    public ExternalUserResponse getFriendsList(String externalUserId) {
-        getUserByExternalId(userRepository,externalUserId);
+    public ExternalUserResponse getFriendsList(Long externalUserId) {
+        getUserById(userRepository,externalUserId);
 
         List<ExternalUser> users = getExternalUsers();
 
@@ -69,7 +70,7 @@ public class BankingTransactionServiceImpl implements BankingTransactionService{
     @Override
     @Transactional
     public Transaction processTransfer(TransferRequest request) {
-        User sender = getUserByExternalId(userRepository, request.getSenderUserId());
+        User sender = getUserById(userRepository, request.getSenderUserId());
         ExternalUserResponse friendsList = ExternalUserResponse.builder().externalUserList(getExternalUsers()).build();
 
 
@@ -110,5 +111,26 @@ public class BankingTransactionServiceImpl implements BankingTransactionService{
                 .build();
 
         return transactionRepository.save(transaction);
+    }
+
+    @Override
+    public Transaction getTransactionDetails(String referenceNumber, Long externalUserId) {
+        getUserById(userRepository,externalUserId);
+
+        log.info("Checking transactions with reference number: {}..",referenceNumber);
+        return transactionRepository.findByReferenceNumber(referenceNumber)
+                .orElseThrow(() -> new TransactionNotFoundException(referenceNumber));
+    }
+
+    @Override
+    public List<TransactionHistory> getTransactionHistory(Long externalUserId) {
+        getUserById(userRepository,externalUserId);
+
+        log.info("Fetching all transactions of User: {}",externalUserId);
+        return transactionRepository
+                .findBySenderIdOrderByCreatedAtDesc(externalUserId)
+                .stream()
+                .map(transactionMapper::toHistory)
+                .toList();
     }
 }

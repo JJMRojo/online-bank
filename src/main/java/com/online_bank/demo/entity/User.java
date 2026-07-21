@@ -19,11 +19,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * User ID from the external service.
-     */
-    @Column(nullable = false, unique = true)
-    private String externalUserId;
+//    /**
+//     * User ID from the external service.
+//     */
+//    @Column(nullable = false, unique = true)
+//    private String externalUserId;
 
     @Column(nullable = false)
     private String firstName;

@@ -10,9 +10,9 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public final class EntityUtils {
 
-    public static User getUserByExternalId(UserRepository repository, String externalUserId) {
-        log.info("Checking if External User Id Exist: {}", externalUserId);
-        return repository.findByExternalUserId(externalUserId)
-                .orElseThrow(() -> new UserNotFoundException(externalUserId));
+    public static User getUserById(UserRepository repository, Long userId) {
+        log.info("Checking if User Id Exist: {}", userId);
+        return repository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
     }
 }

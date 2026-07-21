@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @Builder
 public class TransferRequest {
 
-    String senderUserId;
+    Long senderUserId;
     String recipientUserId;
     BigDecimal amount;
     String remarks;
