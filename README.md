@@ -10,6 +10,16 @@ A Spring Boot REST API coding assessment
 
 # 📖 Documentation
 
+How to run using Docker
+
+```text
+mvn clean package
+```
+```text
+docker compose up --build
+```
+
+
 ## Design Choices
 
 ### Architecture
