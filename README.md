@@ -1,4 +1,3 @@
-# online-bank
 <h1 align="center">Online Wallet API</h1>
 
 <p align="center">

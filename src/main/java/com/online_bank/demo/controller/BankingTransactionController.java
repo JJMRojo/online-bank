@@ -2,6 +2,8 @@ package com.online_bank.demo.controller;
 
 import com.online_bank.demo.dto.*;
 import com.online_bank.demo.entity.Transaction;
+import com.online_bank.demo.exceptions.DailyLimitExceededException;
+import com.online_bank.demo.exceptions.FriendNotFoundException;
 import com.online_bank.demo.service.BankingTransactionServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -38,7 +40,7 @@ public class BankingTransactionController {
     }
 
     @PostMapping("/wallet/transfer")
-    public ResponseEntity<TransferResponse> processTransfer(@RequestHeader("X-User-Id") Long externalUserId, @RequestBody TransferRequest request) {
+    public ResponseEntity<TransferResponse> processTransfer(@RequestHeader("X-User-Id") Long externalUserId, @RequestBody TransferRequest request) throws FriendNotFoundException, DailyLimitExceededException {
         request.setSenderUserId(externalUserId);
         TransferResponse response = bankingTransactionService.processTransfer(request);
         return ResponseEntity

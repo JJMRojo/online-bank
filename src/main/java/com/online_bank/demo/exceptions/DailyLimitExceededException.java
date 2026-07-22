@@ -1,7 +1,7 @@
 package com.online_bank.demo.exceptions;
 
 
-public class DailyLimitExceededException extends RuntimeException {
+public class DailyLimitExceededException extends Exception {
 
     public DailyLimitExceededException(Long externalUserId) {
         super("Daily Transfer Limit Exceeded for User: " + externalUserId);

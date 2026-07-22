@@ -69,7 +69,7 @@ public class BankingTransactionServiceImpl implements BankingTransactionService{
 
     @Override
     @Transactional
-    public TransferResponse processTransfer(TransferRequest request) {
+    public TransferResponse processTransfer(TransferRequest request) throws FriendNotFoundException, DailyLimitExceededException {
         User sender = getUserById(userRepository, request.getSenderUserId());
         ExternalUserResponse friendsList = ExternalUserResponse.builder().externalUserList(getExternalUsers()).build();
 
@@ -81,20 +81,35 @@ public class BankingTransactionServiceImpl implements BankingTransactionService{
                 TransactionStatus.SUCCESS
         );
 
-        BigDecimal newTotal = currentDailyTotal.add(request.getAmount());
-        if (newTotal.compareTo(dailyTransferLimit) > 0) {
-            throw new DailyLimitExceededException(request.getSenderUserId());
-
-        }
-
         ExternalUser recipientDetails = null;
-        if (friendsList.getExternalUserList() != null) {
-            recipientDetails = friendsList.getExternalUserList().stream()
-                    .filter(user -> request.getRecipientUserId().equalsIgnoreCase(user.getId().toString()))
-                    .findFirst()
-                    .orElseThrow(() -> new FriendNotFoundException(request.getRecipientUserId()));
+        BigDecimal newTotal = currentDailyTotal.add(request.getAmount());
+
+        try{
+            if (friendsList.getExternalUserList() != null) {
+                recipientDetails = friendsList.getExternalUserList().stream()
+                        .filter(user -> request.getRecipientUserId().equalsIgnoreCase(user.getId().toString()))
+                        .findFirst()
+                        .orElseThrow(() -> new FriendNotFoundException(request.getRecipientUserId()));
+            }
+
+            if (newTotal.compareTo(dailyTransferLimit) > 0) {
+                throw new DailyLimitExceededException(request.getSenderUserId());
+
+            }
+
+        }catch (Exception e){
+            Transaction failedTransaction = Transaction.builder()
+                    .sender(sender)
+                    .recipientExternalId(request.getRecipientUserId())
+                    .recipientName(recipientDetails != null ? recipientDetails.getName() : "Unknown Recipient") // Recipient wasn't found
+                    .amount(request.getAmount())
+                    .referenceNumber("TXN-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
+                    .remarks(request.getRemarks())
+                    .status(TransactionStatus.FAILED) // Use your failed status enum
+                    .build();
+            transactionRepository.save(failedTransaction);
+            throw e;
         }
-        
 
         sender.setBalance(sender.getBalance().subtract(request.getAmount()));
         userRepository.save(sender);
